@@ -1,0 +1,6 @@
+# robots.txt for Garg Digital Services (CSC), Rishikesh
+User-agent: *
+Allow: /
+
+# Update domain below if deploying on a custom domain
+Sitemap: https://gargdigitalservices.in/sitemap.xml
