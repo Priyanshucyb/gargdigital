@@ -2925,6 +2925,25 @@ applyLanguage(lang);
 if(window.location.hash==='#services') showPage('services');
 else if(window.location.hash==='#jobs') showPage('jobs');
 else if(window.location.hash==='#blog') showPage('blog');
+
+/* Auto-load daily synced SarkariNetwork jobs when live on web */
+if(window.location.protocol!=='file:' && window.fetch){
+  fetch('./jobs-data.json?v='+Date.now(),{cache:'no-store'})
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      if(!d || !Array.isArray(d.jobs) || !d.jobs.length) return;
+      BASE_JOBS_DATA=d;
+      if(d.lastUpdated){
+        I18N.en.mJobDisc="Official notification is final for eligibility, fees & last date. GDS assists with form filling only. Updated: "+d.lastUpdated+".";
+        I18N.hi.mJobDisc="योग्यता, शुल्क व अंतिम तिथि के लिए आधिकारिक सूचना ही मान्य है। GDS केवल फॉर्म भरने में सहायता करता है। अपडेट: "+d.lastUpdated+"।";
+      }
+      refreshData();
+      renderTicker();
+      renderUk();
+      renderJobPills();
+      renderJobs();
+    }).catch(function(){});
+}
 </script>
 </body>
 </html>
