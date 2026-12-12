@@ -1,0 +1,38 @@
+name: Daily SarkariNetwork Jobs Sync
+
+on:
+  schedule:
+    # Runs twice daily: 8:00 AM IST (02:30 UTC) and 6:00 PM IST (12:30 UTC)
+    - cron: "30 2 * * *"
+    - cron: "30 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-jobs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fetch latest jobs from SarkariNetwork
+        run: python scripts/update_jobs.py
+
+      - name: Commit & push updated jobs-data.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add jobs-data.json sitemap.xml
+          if git diff --staged --quiet; then
+            echo "No new job updates today."
+          else
+            git commit -m "chore: daily SarkariNetwork jobs sync"
+            git push
+          fi
